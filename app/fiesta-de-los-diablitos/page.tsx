@@ -16,7 +16,7 @@ const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Princip
 
 const title = 'Fiesta de los Diablitos 2026: Fecha, Historia y Programación';
 const description =
-  'Todo sobre la Fiesta de los Diablitos el 22 de diciembre de 2026. Conoce la historia, tradición y prepárate para la programación oficial que se dará a conocer próximamente.';
+  'Todo sobre la Fiesta de los Diablitos del 22 al 31 de diciembre de 2026. Conoce la historia, tradición y prepárate para la programación oficial que se dará a conocer próximamente.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title,
-    description: 'Vive la Fiesta de los Diablitos el 22 de diciembre. Historia, tradición y muy pronto la programación oficial. ¡Entrada libre!',
+    description: 'Vive la Fiesta de los Diablitos del 22 al 31 de diciembre. Historia, tradición y muy pronto la programación oficial. ¡Entrada libre!',
     url: pageUrl,
     siteName: 'Ooasys',
     type: 'website',
@@ -49,15 +49,15 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title,
-    description: 'El 22 de diciembre es la Fiesta de los Diablitos. Descubre de qué se trata y prepárate para la programación.',
+    description: 'La Fiesta de los Diablitos se celebra del 22 al 31 de diciembre. Descubre de qué se trata y prepárate para la programación.',
     images: [ogImage],
   },
 };
 
 const programa = [
   {
-    dia: 'Martes',
-    fecha: '22 de diciembre',
+    dia: 'Del 22 al 31 de diciembre',
+    fecha: 'Fiesta de los Diablitos',
     color: 'bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500', 
     eventos: [
       { 
@@ -75,7 +75,7 @@ const programa = [
 ];
 
 const FAQS = [
-  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra el martes 22 de diciembre de 2026. Es una fecha muy esperada por toda la comunidad.' },
+  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra del 22 al 31 de diciembre de 2026. Es una fecha muy esperada por toda la comunidad.' },
   { q: '¿Dónde se celebra la Fiesta de los Diablitos?', a: 'En el municipio de Santa Fe de Antioquia. El evento central suele realizarse en el Parque Principal y sus alrededores.' },
   { q: '¿Hay que pagar entrada?', a: 'La mayoría de los eventos y desfiles son de entrada libre y para toda la familia. Los conciertos nocturnos pueden tener restricciones de edad.' },
   { q: '¿Ya salió la programación oficial?', a: 'Aún no. Los organizadores la están preparando y se publicará en los próximos días. Te recomendamos guardar esta página y volver a visitarla, o seguirnos en redes sociales para enterarte primero.' },
@@ -100,15 +100,22 @@ export default async function FiestaDiablitosPage() {
     '@type': 'Festival',
     '@id': `${pageUrl}#evento`,
     name: 'Fiesta de los Diablitos 2026',
-    description: 'Celebración tradicional y cultural de la Fiesta de los Diablitos. Música, desfiles y tradición el 22 de diciembre de 2026.',
+    description: 'Celebración tradicional y cultural de la Fiesta de los Diablitos. Música, desfiles y tradición del 22 al 31 de diciembre de 2026.',
     startDate: '2026-12-22T10:00:00-05:00',
-    endDate: '2026-12-22T23:59:00-05:00',
+    endDate: '2026-12-31T23:59:00-05:00',
     url: pageUrl,
     inLanguage: 'es-CO',
     isAccessibleForFree: true,
     image: [`${baseUrl}${ogImage}`],
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    // 👇 AGREGADO: El campo performer que pedía la validación
+    performer: [
+      {
+        '@type': 'PerformingGroup',
+        name: 'Agrupaciones locales y comparsas de la región'
+      }
+    ],
     location: {
       '@type': 'Place',
       name: 'Parque Principal Santa Fe de Antioquia',
@@ -168,13 +175,13 @@ export default async function FiestaDiablitosPage() {
                 </span>
                 <span className="block text-white drop-shadow-sm">FIESTA DE LOS DIABLITOS</span>
                 <span className="block mt-3 text-2xl lg:text-3xl font-bold tracking-normal text-orange-100 drop-shadow-md">
-                  22 de diciembre de 2026
+                  Del 22 al 31 de diciembre de 2026
                 </span>
               </h1>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <div className="bg-white text-red-700 font-black px-6 py-3 rounded-full text-xl shadow-xl flex items-center gap-2">
-                  <Calendar size={20} /> 22 DIC
+                  <Calendar size={20} /> 22 AL 31 DIC
                 </div>
                 <div className="bg-black text-white px-6 py-3 rounded-full font-bold">¡ENTRADA LIBRE!</div>
               </div>
@@ -221,7 +228,7 @@ export default async function FiestaDiablitosPage() {
           ))}
         </section>
 
-        {/* PROGRAMACIÓN (ARREGLADA) */}
+        {/* PROGRAMACIÓN */}
         <section id="programacion" className="max-w-7xl mx-auto px-4 py-16 lg:py-24 scroll-mt-6">
           <div className="text-center mb-12">
             <h2 className="text-4xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-white">PROGRAMACIÓN OFICIAL</h2>
@@ -244,7 +251,6 @@ export default async function FiestaDiablitosPage() {
                         <div className="text-2xl" aria-hidden="true">{ev.icon}</div>
                         <div className="flex-1">
                           <div className={`font-bold ${ev.destacado ? 'text-orange-600 dark:text-orange-400' : 'text-red-600 dark:text-red-400'}`}>{ev.hora}</div>
-                          {/* ARREGLO DE COLORES AQUÍ */}
                           <div className="font-black leading-tight text-lg text-zinc-900 dark:text-white">{ev.titulo}</div>
                           {ev.desc && (<div className="text-sm mt-1 leading-snug text-zinc-600 dark:text-zinc-400">{ev.desc}</div>)}
                         </div>
