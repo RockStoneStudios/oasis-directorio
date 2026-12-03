@@ -14,9 +14,10 @@ const ogImage = '/fiesta-diablitos.jpg';
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
 
-const title = 'Fiesta de los Diablitos 2026: Fecha, Historia y Programación';
+// 👇 SEO TITLE ACTUALIZADO (Más específico y competitivo)
+const title = 'Fiesta de los Diablitos 2026 Santa Fe de Antioquia: Fechas y Programación';
 const description =
-  'Todo sobre la Fiesta de los Diablitos del 22 al 31 de diciembre de 2026. Conoce la historia, tradición y prepárate para la programación oficial que se dará a conocer próximamente.';
+  'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, del 22 al 31 de diciembre de 2026. Conoce la historia, el desfile, la quema del diablo y la programación oficial.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -38,8 +39,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title,
-    description: 'Vive la Fiesta de los Diablitos del 22 al 31 de diciembre. Historia, tradición y muy pronto la programación oficial. ¡Entrada libre!',
+    title: 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia',
+    description: 'Vive la tradición del 22 al 31 de diciembre. Desfiles, comparsas y la famosa quema del diablo. ¡Entrada libre!',
     url: pageUrl,
     siteName: 'Ooasys',
     type: 'website',
@@ -109,7 +110,6 @@ export default async function FiestaDiablitosPage() {
     image: [`${baseUrl}${ogImage}`],
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    // 👇 AGREGADO: El campo performer que pedía la validación
     performer: [
       {
         '@type': 'PerformingGroup',
@@ -169,11 +169,13 @@ export default async function FiestaDiablitosPage() {
                 <span aria-hidden="true">📍</span> SANTA FE DE ANTIOQUIA • DICIEMBRE 2026
               </div>
 
+              {/* 👇 H1 ACTUALIZADO CON EL MUNICIPIO */}
               <h1 className="text-5xl lg:text-7xl font-black leading-[0.9] tracking-tight">
                 <span className="inline-block text-xl font-serif italic font-normal mb-3 bg-yellow-500 text-black px-4 py-1 rounded-full -rotate-2">
                   Gran Tradición
                 </span>
                 <span className="block text-white drop-shadow-sm">FIESTA DE LOS DIABLITOS</span>
+                <span className="block text-xl lg:text-2xl mt-1 text-orange-200 font-bold">Santa Fe de Antioquia</span>
                 <span className="block mt-3 text-2xl lg:text-3xl font-bold tracking-normal text-orange-100 drop-shadow-md">
                   Del 22 al 31 de diciembre de 2026
                 </span>
