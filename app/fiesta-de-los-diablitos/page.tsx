@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, MapPin, Calendar, Clock, AlertCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar } from 'lucide-react';
 import { getBusinesses } from '@/actions/getBusinesses';
 import { BusinessCard } from '@/components/BusinessCard';
 
@@ -14,10 +14,10 @@ const ogImage = '/fiesta-diablitos.jpg';
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
 
-// 👇 SEO TITLE ACTUALIZADO (Más específico y competitivo)
-const title = 'Fiesta de los Diablitos 2026 Santa Fe de Antioquia Programación Oficial';
+// 👇 SEO TITLE ACTUALIZADO (Más de 370 años de historia)
+const title = 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia: 370 Años de Historia y Tradición';
 const description =
-  'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, del 22 al 31 de diciembre de 2026. Conoce la historia, el desfile, la quema del diablo y la programación oficial.';
+  'Descubre la historia de la Fiesta de los Diablitos en Santa Fe de Antioquia, el carnaval más antiguo de Antioquia con más de 370 años. Conoce la candanga, las máscaras de barro y las fechas (22 al 31 de diciembre de 2026).';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -40,17 +40,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia',
-    description: 'Vive la tradición del 22 al 31 de diciembre. Desfiles, comparsas y la famosa quema del diablo. ¡Entrada libre!',
+    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre. ¡Entrada libre!',
     url: pageUrl,
     siteName: 'Ooasys',
     type: 'website',
     locale: 'es_CO',
-    images: [{ url: ogImage, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026' }],
+    images: [{ url: ogImage, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026 - 370 años de historia' }],
   },
   twitter: {
     card: 'summary_large_image',
     title,
-    description: 'La Fiesta de los Diablitos se celebra del 22 al 31 de diciembre. Descubre de qué se trata y prepárate para la programación.',
+    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre.',
     images: [ogImage],
   },
 };
@@ -76,11 +76,11 @@ const programa = [
 ];
 
 const FAQS = [
-  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra del 22 al 31 de diciembre de 2026. Es una fecha muy esperada por toda la comunidad.' },
+  { q: '¿Cuál es el origen de la Fiesta de los Diablitos?', a: 'Nació antes de 1654. Se cree que su origen está ligado a la época de los esclavos africanos, quienes al finalizar el año recibían permiso para celebrar y expresar su identidad mediante disfraces, música, danza y sátira.' },
+  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra del 22 al 31 de diciembre de 2026. Es la festividad más antigua de Antioquia, con más de 370 años de historia.' },
   { q: '¿Dónde se celebra la Fiesta de los Diablitos?', a: 'En el municipio de Santa Fe de Antioquia. El evento central suele realizarse en el Parque Principal y sus alrededores.' },
   { q: '¿Hay que pagar entrada?', a: 'La mayoría de los eventos y desfiles son de entrada libre y para toda la familia. Los conciertos nocturnos pueden tener restricciones de edad.' },
-  { q: '¿Ya salió la programación oficial?', a: 'Aún no. Los organizadores la están preparando y se publicará en los próximos días. Te recomendamos guardar esta página y volver a visitarla, o seguirnos en redes sociales para enterarte primero.' },
-  { q: '¿Qué es la Fiesta de los Diablitos?', a: 'Es una festividad cultural y tradicional donde se mezcla la religión, el arte y el folclor, destacando los desfiles de personas disfrazadas de diablitos y el tradicional ritual de quema del diablo.' },
+  { q: '¿Qué es la candanga?', a: 'Es un conjunto musical tradicional de la región, acompañado de guitarras y tambores. En las danzas callejeras, hombres y mujeres improvisan versos al estilo de la trova paisa para comentar, criticar o satirizar hechos del entorno local.' },
 ];
 
 function toJsonLd(data: unknown): string {
@@ -101,7 +101,7 @@ export default async function FiestaDiablitosPage() {
     '@type': 'Festival',
     '@id': `${pageUrl}#evento`,
     name: 'Fiesta de los Diablitos 2026',
-    description: 'Celebración tradicional y cultural de la Fiesta de los Diablitos. Música, desfiles y tradición del 22 al 31 de diciembre de 2026.',
+    description: 'El carnaval más antiguo de Antioquia con más de 370 años de historia. Celebración tradicional y cultural en Santa Fe de Antioquia. Música, desfiles, la candanga y tradición del 22 al 31 de diciembre de 2026.',
     startDate: '2026-12-22T10:00:00-05:00',
     endDate: '2026-12-31T23:59:00-05:00',
     url: pageUrl,
@@ -113,7 +113,7 @@ export default async function FiestaDiablitosPage() {
     performer: [
       {
         '@type': 'PerformingGroup',
-        name: 'Agrupaciones locales y comparsas de la región'
+        name: 'La Candanga y agrupaciones locales de Santa Fe de Antioquia'
       }
     ],
     location: {
@@ -169,10 +169,9 @@ export default async function FiestaDiablitosPage() {
                 <span aria-hidden="true">📍</span> SANTA FE DE ANTIOQUIA • DICIEMBRE 2026
               </div>
 
-              {/* 👇 H1 ACTUALIZADO CON EL MUNICIPIO */}
               <h1 className="text-5xl lg:text-7xl font-black leading-[0.9] tracking-tight">
                 <span className="inline-block text-xl font-serif italic font-normal mb-3 bg-yellow-500 text-black px-4 py-1 rounded-full -rotate-2">
-                  Gran Tradición
+                  Más de 370 años de historia
                 </span>
                 <span className="block text-white drop-shadow-sm">FIESTA DE LOS DIABLITOS</span>
                 <span className="block text-xl lg:text-2xl mt-1 text-orange-200 font-bold">Santa Fe de Antioquia</span>
@@ -189,7 +188,7 @@ export default async function FiestaDiablitosPage() {
               </div>
 
               <p className="mt-6 text-lg text-red-50 font-medium max-w-xl leading-relaxed">
-                Prepárate para vivir una de las festividades más coloridas y llenas de tradición. Desfiles, música, cultura y el emblemático ritual del diablo. ¡La programación oficial está por salir!
+                El carnaval más antiguo de Antioquia. Una celebración que mezcla lo indígena, lo africano y lo español en un torbellino de máscaras, música de candanga y tradición. ¡La programación oficial está por salir!
               </p>
 
               <div className="mt-8 flex gap-4">
@@ -201,10 +200,10 @@ export default async function FiestaDiablitosPage() {
 
             <div className="order-1 lg:order-2 relative mt-12 lg:mt-0">
               <div className="relative aspect-4/5 rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.5)] border-8 border-white/20 rotate-1 bg-red-900">
-                <Image src={ogImage} alt="Fiesta de los Diablitos 2026" fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 50vw" />
+                <Image src={ogImage} alt="Fiesta de los Diablitos 2026 Santa Fe de Antioquia" fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 50vw" />
               </div>
               <div className="absolute -bottom-6 -left-6 bg-yellow-400 text-black font-black px-6 py-3 rounded-2xl -rotate-4 shadow-xl z-30">
-                <span aria-hidden="true">👹</span> TRADICIÓN CULTURAL
+                <span aria-hidden="true">👹</span> MÁSCARAS DE BARRO
               </div>
               <div className="absolute -top-4 -right-4 bg-white text-red-700 font-black px-6 py-3 rounded-2xl rotate-6 shadow-xl z-30">
                 <span aria-hidden="true">🔥</span> QUEMA DEL DIABLO
@@ -265,8 +264,52 @@ export default async function FiestaDiablitosPage() {
           </div>
         </section>
 
+        {/* HISTORIA Y TRADICIÓN */}
+        <section className="bg-white dark:bg-zinc-900 py-16 border-t border-zinc-200 dark:border-zinc-800">
+          <div className="max-w-4xl mx-auto px-4">
+            <h2 className="text-4xl font-black text-center text-zinc-900 dark:text-white mb-4">La Historia Detrás de la Máscara</h2>
+            <p className="text-center text-zinc-600 dark:text-zinc-400 mb-12">Un legado de más de 370 años que se vive en las calles empedradas de Santa Fe de Antioquia.</p>
+            
+            <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-red-500/50 before:to-transparent">
+              
+              {/* Timeline Item 1 */}
+              <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white dark:border-zinc-900 bg-red-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                  1
+                </div>
+                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
+                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">El Origen (Antes de 1654)</h3>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Considerada la fiesta más antigua de Antioquia, su origen se remonta a la época colonial. Se cree que nació cuando los esclavos africanos recibían permiso para celebrar al finalizar el año, expresando su identidad a través de disfraces, música y sátira.</p>
+                </div>
+              </div>
+
+              {/* Timeline Item 2 */}
+              <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white dark:border-zinc-900 bg-orange-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                  2
+                </div>
+                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
+                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">La Mezcla de Culturas</h3>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Conocida como el Carnaval de los Diablitos, refleja una compleja mezcla de influencias indígenas, africanas y españolas. Esta fusión se manifiesta en la <strong className="text-zinc-900 dark:text-white">candanga</strong>: un conjunto musical de guitarras y tambores donde se improvisan versos al estilo de la trova paisa para satirizar la realidad local.</p>
+                </div>
+              </div>
+
+              {/* Timeline Item 3 */}
+              <div className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white dark:border-zinc-900 bg-yellow-500 text-black font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                  3
+                </div>
+                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
+                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">Las Máscaras de Barro</h3>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">El uso de máscaras fabricadas con arcilla y pintadas a mano por los artesanos de la región representa la libertad de ser otro. Es un oficio que se transmite de abuelos a nietos, buscando preservar el anonimato que permitía que los diablitos festejaran diciendo: <strong className="text-zinc-900 dark:text-white">"¡adivine quién soy!"</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CÓMO LLEGAR Y DÓNDE QUEDARSE */}
-        <section className="max-w-7xl mx-auto px-4 pb-16 lg:pb-24">
+        <section className="max-w-7xl mx-auto px-4 py-16 lg:py-24">
           <div className="bg-white dark:bg-zinc-900 dark:border-zinc-800 rounded-3xl border border-zinc-200 shadow-lg p-6 md:p-10">
             <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">Cómo llegar y dónde quedarte</h2>
             <div className="mt-4 grid md:grid-cols-2 gap-8 text-zinc-700 dark:text-zinc-300 leading-relaxed">
