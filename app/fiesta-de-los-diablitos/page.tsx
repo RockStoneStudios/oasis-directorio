@@ -15,7 +15,7 @@ const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscrib
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
 
 // 👇 SEO TITLE ACTUALIZADO (Más específico y competitivo)
-const title = 'Fiesta de los Diablitos 2026 Santa Fe de Antioquia: Fechas y Programación';
+const title = 'Fiesta de los Diablitos 2026 Santa Fe de Antioquia Programación Oficial';
 const description =
   'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, del 22 al 31 de diciembre de 2026. Conoce la historia, el desfile, la quema del diablo y la programación oficial.';
 
