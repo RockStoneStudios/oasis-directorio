@@ -10,6 +10,7 @@ export const revalidate = 3600;
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ooasys.com';
 const pageUrl = `${baseUrl}/fiesta-de-los-diablitos`;
 const ogImage = '/los-diablitos.jpeg'; 
+const imgHero = '/diablos.jpeg'
 
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
@@ -200,7 +201,7 @@ export default async function FiestaDiablitosPage() {
 
             <div className="order-1 lg:order-2 relative mt-12 lg:mt-0">
               <div className="relative aspect-4/5 rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.5)] border-8 border-white/20 rotate-1 bg-red-900">
-                <Image src={ogImage} alt="Fiesta de los Diablitos 2026 Santa Fe de Antioquia" fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 50vw" />
+                <Image src={imgHero} alt="Fiesta de los Diablitos 2026 Santa Fe de Antioquia" fill className="object-cover" priority sizes="(max-width: 1024px) 100vw, 50vw" />
               </div>
               <div className="absolute -bottom-6 -left-6 bg-yellow-400 text-black font-black px-6 py-3 rounded-2xl -rotate-4 shadow-xl z-30">
                 <span aria-hidden="true">👹</span> MÁSCARAS DE BARRO
