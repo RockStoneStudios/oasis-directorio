@@ -228,7 +228,7 @@ export default async function FiestaDiablitosPage() {
         <section aria-label="Resumen del evento" className="max-w-7xl mx-auto px-4 -mt-8 relative z-30 grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { t: 'Desfiles y Comparsas', d: 'Por confirmar horario', i: '👹' },
-            { t: 'Música en Vivo', d: 'Ñejo & Flow, Paola Jara Evert Vargas y más (por confirmar)', i: '🎸' },
+            { t: 'Música en Vivo', d: 'Ñejo Flow, Paola Jara, Evert Vargas y más (por confirmar)', i: '🎸' },
             { t: 'Tradición', d: 'La esperada Quema del Diablo', i: '🔥' },
           ].map((item) => (
             <div key={item.t} className="bg-white dark:bg-zinc-900 dark:border-zinc-800 rounded-2xl p-5 shadow-xl border border-red-200 dark:border-red-900/30 flex gap-4">
