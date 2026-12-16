@@ -15,10 +15,10 @@ const imgHero = '/diablos.jpeg'
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
 
-// 👇 SEO TITLE ACTUALIZADO (Más de 370 años de historia)
-const title = 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia: 370 Años de Historia y Tradición';
+// 👇 SEO TITLE ACTUALIZADO (Más de 370 años de historia + Artistas por confirmar)
+const title = 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia: 370 Años de Historia, Ñejo & Flow, Paola Jara y Más';
 const description =
-  'Descubre la historia de la Fiesta de los Diablitos en Santa Fe de Antioquia, el carnaval más antiguo de Antioquia con más de 370 años. Conoce la candanga, las máscaras de barro y las fechas (22 al 31 de diciembre de 2026).';
+  'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, el carnaval más antiguo de Antioquia con más de 370 años. Conoce la candanga, las máscaras de barro y las fechas (22 al 31 de diciembre de 2026). Artistas por confirmar: Ñejo & Flow, Paola Jara, Jessi Uribe y más.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia',
-    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre. ¡Entrada libre!',
+    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre. ¡Artistas por confirmar como Ñejo & Flow, Paola Jara y Jessi Uribe!',
     url: pageUrl,
     siteName: 'Ooasys',
     type: 'website',
@@ -51,10 +51,18 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title,
-    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre.',
+    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia. Del 22 al 31 de diciembre. Artistas por confirmar: Ñejo & Flow, Paola Jara, Jessi Uribe y más.',
     images: [ogImage],
   },
 };
+
+const artistasPorConfirmar = [
+  { nombre: 'Ñejo & Flow', origen: 'Puerto Rico 🇵🇷', genero: 'Reggaetón / Urbano' },
+  { nombre: 'Paola Jara', origen: 'Colombia 🇨🇴', genero: 'Música Popular' },
+  { nombre: 'Jessi Uribe', origen: 'Colombia 🇨🇴', genero: 'Música Popular' },
+  { nombre: 'Evert Vargas', origen: 'Colombia 🇨🇴', genero: 'Popular / Tropical' },
+  { nombre: 'Nelson Velásquez', origen: 'Colombia 🇨🇴', genero: 'Música Popular' },
+];
 
 const programa = [
   {
@@ -65,12 +73,12 @@ const programa = [
       { 
         hora: 'Próximamente', 
         titulo: 'Programación Oficial en Camino', 
-        desc: 'Los organizadores están ultimando detalles. Muy pronto revelaremos los artistas, horarios y actividades de esta gran celebración.', 
+        desc: 'Los organizadores están ultimando detalles. Muy pronto revelaremos los horarios exactos y actividades de esta gran celebración.', 
         icon: '⏳',
         destacado: true 
       },
       { hora: 'Por confirmar', titulo: 'Desfile y Comparsas', desc: 'Tradicional recorrido por las calles principales.', icon: '👹' },
-      { hora: 'Por confirmar', titulo: 'Conciertos y Música en Vivo', desc: 'Artistas invitados y agrupaciones locales.', icon: '🎤' },
+      { hora: 'Por confirmar', titulo: 'Conciertos y Música en Vivo', desc: 'Artistas internacionales y nacionales por confirmar (Ñejo & Flow, Paola Jara, Jessi Uribe, Evert Vargas, Nelson Velásquez).', icon: '🎤' },
       { hora: 'Por confirmar', titulo: 'Quema del Diablo', desc: 'El evento central de la festividad. ¡Fuego y tradición!', icon: '🔥' },
     ],
   },
@@ -82,6 +90,7 @@ const FAQS = [
   { q: '¿Dónde se celebra la Fiesta de los Diablitos?', a: 'En el municipio de Santa Fe de Antioquia. El evento central suele realizarse en el Parque Principal y sus alrededores.' },
   { q: '¿Hay que pagar entrada?', a: 'La mayoría de los eventos y desfiles son de entrada libre y para toda la familia. Los conciertos nocturnos pueden tener restricciones de edad.' },
   { q: '¿Qué es la candanga?', a: 'Es un conjunto musical tradicional de la región, acompañado de guitarras y tambores. En las danzas callejeras, hombres y mujeres improvisan versos al estilo de la trova paisa para comentar, criticar o satirizar hechos del entorno local.' },
+  { q: '¿Qué artistas se presentarán en la Fiesta de los Diablitos 2026?', a: 'Aunque la programación oficial aún no está cerrada, suenan con fuerza los nombres de Ñejo & Flow (Puerto Rico), Paola Jara, Jessi Uribe, Evert Vargas y Nelson Velásquez. Todos están por confirmación oficial por parte de los organizadores.' },
 ];
 
 function toJsonLd(data: unknown): string {
@@ -112,10 +121,12 @@ export default async function FiestaDiablitosPage() {
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     performer: [
-      {
-        '@type': 'PerformingGroup',
-        name: 'La Candanga y agrupaciones locales de Santa Fe de Antioquia'
-      }
+      { '@type': 'PerformingGroup', name: 'Ñejo & Flow (Por confirmar)' },
+      { '@type': 'Person', name: 'Paola Jara (Por confirmar)' },
+      { '@type': 'Person', name: 'Jessi Uribe (Por confirmar)' },
+      { '@type': 'Person', name: 'Evert Vargas (Por confirmar)' },
+      { '@type': 'Person', name: 'Nelson Velásquez (Por confirmar)' },
+      { '@type': 'PerformingGroup', name: 'La Candanga y agrupaciones locales de Santa Fe de Antioquia' }
     ],
     location: {
       '@type': 'Place',
@@ -189,7 +200,7 @@ export default async function FiestaDiablitosPage() {
               </div>
 
               <p className="mt-6 text-lg text-red-50 font-medium max-w-xl leading-relaxed">
-                El carnaval más antiguo de Antioquia. Una celebración que mezcla lo indígena, lo africano y lo español en un torbellino de máscaras, música de candanga y tradición. ¡La programación oficial está por salir!
+                El carnaval más antiguo de Antioquia. Una celebración que mezcla lo indígena, lo africano y lo español en un torbellino de máscaras, música de candanga y tradición. ¡Suenan fuerte Ñejo & Flow, Paola Jara, Jessi Uribe y más artistas por confirmar!
               </p>
 
               <div className="mt-8 flex gap-4">
@@ -217,7 +228,7 @@ export default async function FiestaDiablitosPage() {
         <section aria-label="Resumen del evento" className="max-w-7xl mx-auto px-4 -mt-8 relative z-30 grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { t: 'Desfiles y Comparsas', d: 'Por confirmar horario', i: '👹' },
-            { t: 'Música en Vivo', d: 'Artistas por revelar', i: '🎸' },
+            { t: 'Música en Vivo', d: 'Ñejo & Flow, Paola Jara Evert Vargas y más (por confirmar)', i: '🎸' },
             { t: 'Tradición', d: 'La esperada Quema del Diablo', i: '🔥' },
           ].map((item) => (
             <div key={item.t} className="bg-white dark:bg-zinc-900 dark:border-zinc-800 rounded-2xl p-5 shadow-xl border border-red-200 dark:border-red-900/30 flex gap-4">
@@ -235,6 +246,39 @@ export default async function FiestaDiablitosPage() {
           <div className="text-center mb-12">
             <h2 className="text-4xl lg:text-6xl font-black tracking-tight text-zinc-900 dark:text-white">PROGRAMACIÓN OFICIAL</h2>
             <p className="mt-4 text-zinc-700 dark:text-zinc-300 text-lg font-medium">Estamos a la espera de la confirmación por parte de los organizadores. ¡Vuelve pronto!</p>
+          </div>
+
+          {/* ARTISTAS POR CONFIRMAR */}
+          <div className="mb-12 bg-white dark:bg-zinc-900 rounded-3xl p-6 md:p-8 shadow-lg border border-orange-200 dark:border-zinc-800">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <span className="inline-block bg-yellow-400 text-black text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                  ⚠️ Ruumores / Por Confirmar
+                </span>
+                <h3 className="text-2xl md:text-3xl font-black text-zinc-900 dark:text-white">
+                  Posibles Artistas Invitados
+                </h3>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                  Estos nombres están sonando fuerte para el cartel oficial, pero aún no han sido confirmados por la organización.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {artistasPorConfirmar.map((artista) => (
+                <div key={artista.nombre} className="bg-orange-50 dark:bg-zinc-800/80 border border-orange-200 dark:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between">
+                  <div>
+                    <div className="text-2xl mb-2" aria-hidden="true">🎤</div>
+                    <div className="font-black text-lg text-zinc-900 dark:text-white leading-tight">{artista.nombre}</div>
+                    <div className="text-xs font-bold text-orange-700 dark:text-orange-400 mt-1">{artista.origen}</div>
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{artista.genero}</div>
+                  </div>
+                  <div className="mt-3 inline-block bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-black uppercase px-2 py-1 rounded text-center">
+                    Por confirmar
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-6">
@@ -346,7 +390,7 @@ export default async function FiestaDiablitosPage() {
               <div className="mt-4 space-y-4 text-zinc-300 leading-relaxed">
                 <p>La <strong className="text-white">Fiesta de los Diablitos</strong> es una manifestación cultural que mezcla el sincretismo religioso con el folclor popular. Durante esta fecha, las calles se llenan de color, disfraces y música.</p>
                 <p>Uno de los momentos más esperados es el ritual de <strong className="text-white">la quema del diablo</strong>, un acto simbólico que representa la purificación y el inicio de las festividades de fin de año.</p>
-                <p>Prepárate para disfrutar de comparsas, gastronomía local, artesanías y una programación musical que muy pronto daremos a conocer en esta misma página.</p>
+                <p>Prepárate para disfrutar de comparsas, gastronomía local, artesanías y una programación musical que este 2026 promete ser histórica con artistas como Ñejo & Flow, Paola Jara y Jessi Uribe (por confirmar).</p>
               </div>
             </div>
 
