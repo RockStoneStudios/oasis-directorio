@@ -390,7 +390,7 @@ export default async function FiestaDiablitosPage() {
               <div className="mt-4 space-y-4 text-zinc-300 leading-relaxed">
                 <p>La <strong className="text-white">Fiesta de los Diablitos</strong> es una manifestación cultural que mezcla el sincretismo religioso con el folclor popular. Durante esta fecha, las calles se llenan de color, disfraces y música.</p>
                 <p>Uno de los momentos más esperados es el ritual de <strong className="text-white">la quema del diablo</strong>, un acto simbólico que representa la purificación y el inicio de las festividades de fin de año.</p>
-                <p>Prepárate para disfrutar de comparsas, gastronomía local, artesanías y una programación musical que este 2026 promete ser histórica con artistas como Ñejo & Flow, Paola Jara y Jessi Uribe (por confirmar).</p>
+                <p>Prepárate para disfrutar de comparsas, gastronomía local, artesanías y una programación musical que este 2026 promete ser histórica con artistas como Ñejo Flow, Paola Jara y Jessi Uribe (por confirmar).</p>
               </div>
             </div>
 
