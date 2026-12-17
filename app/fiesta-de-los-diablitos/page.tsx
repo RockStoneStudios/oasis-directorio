@@ -9,16 +9,16 @@ export const revalidate = 3600;
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ooasys.com';
 const pageUrl = `${baseUrl}/fiesta-de-los-diablitos`;
-const ogImage = '/los-diablitos.jpeg'; 
-const imgHero = '/diablos.jpeg'
+const ogImage = '/los-diablitos.jpeg'; // 👈 Asegúrate de que esta sea la imagen buena
+const imgHero = '/diablos.jpg';       // 👈 Asegúrate de que esta sea la imagen buena (sin cachos)
 
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
-const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal';
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal+Santa+Fe+de+Antioquia';
 
-// 👇 SEO TITLE ACTUALIZADO (Más de 370 años de historia + Artistas Confirmados)
-const title = 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia: 370 Años de Historia, Paola Jara, Ñejo, Afrosound y Más';
+// 👇 SEO CORREGIDO (Sin "carnaval" ni "quema del diablo", respetando la tradición)
+const title = 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia: Tradición, Historia y Artistas';
 const description =
-  'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, el carnaval más antiguo de Antioquia con más de 370 años. Conoce la candanga, las máscaras de barro y las fechas (22 al 31 de diciembre de 2026). Artistas confirmados: Paola Jara, Ñejo, Afrosound, Jhony Rivera, Luis Mateus, Hermanos Lebrón y Evert Vargas.';
+  'Descubre la Fiesta de los Diablitos en Santa Fe de Antioquia, una de las festividades más antiguas de Colombia con más de 370 años de patrimonio cultural. Conoce la candanga, las máscaras de barro y las fechas (22 al 31 de diciembre de 2026). Artistas confirmados: Paola Jara, Ñejo, Afrosound, Jhony Rivera, Luis Mateus, Hermanos Lebrón y Evert Vargas.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -41,17 +41,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Fiesta de los Diablitos 2026 en Santa Fe de Antioquia',
-    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre. ¡Artistas confirmados: Paola Jara, Ñejo, Afrosound y más!',
+    description: 'Una de las festividades más antiguas de Colombia. Más de 370 años de historia, máscaras de barro y la tradicional candanga. Del 22 al 31 de diciembre. ¡Artistas confirmados: Paola Jara, Ñejo, Afrosound y más!',
     url: pageUrl,
     siteName: 'Ooasys',
     type: 'website',
     locale: 'es_CO',
-    images: [{ url: ogImage, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026 - 370 años de historia' }],
+    images: [{ url: ogImage, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026 - Tradición de Santa Fe de Antioquia' }],
   },
   twitter: {
     card: 'summary_large_image',
     title,
-    description: 'El carnaval más antiguo de Antioquia. Más de 370 años de historia. Del 22 al 31 de diciembre. Artistas confirmados: Paola Jara, Ñejo, Afrosound, Luis Mateus y más.',
+    description: 'Una de las festividades más antiguas de Colombia. Más de 370 años de historia. Del 22 al 31 de diciembre. Artistas confirmados: Paola Jara, Ñejo, Afrosound, Luis Mateus y más.',
     images: [ogImage],
   },
 };
@@ -75,23 +75,24 @@ const programa = [
       { 
         hora: 'Próximamente', 
         titulo: 'Programación Oficial en Camino', 
-        desc: 'Los organizadores están ultimando detalles de horarios y actividades de esta gran celebración.', 
+        desc: 'La Corporación Fiesta del Diablito está ultimando detalles de horarios y actividades de esta gran celebración.', 
         icon: '⏳',
         destacado: true 
       },
-      { hora: 'Por confirmar horario', titulo: 'Desfile y Comparsas', desc: 'Tradicional recorrido por las calles principales.', icon: '👹' },
+      { hora: 'Por confirmar horario', titulo: 'Desfile y Comparsas', desc: 'Tradicional recorrido por las calles principales con las máscaras de barro y las diabluras.', icon: '👹' },
       { hora: 'Por confirmar fecha', titulo: 'Conciertos y Música en Vivo', desc: 'Cartel confirmado: Jhony Rivera, Afrosound, Paola Jara, Luis Mateus, Hermanos Lebrón, Ñejo y Evert Vargas.', icon: '🎤' },
-      { hora: 'Por confirmar horario', titulo: 'Quema del Diablo', desc: 'El evento central de la festividad. ¡Fuego y tradición!', icon: '🔥' },
+      { hora: 'Por confirmar horario', titulo: 'Danzas y Candanga', desc: 'La música tradicional de guitarras y tambores, con versos improvisados al estilo de la trova paisa.', icon: '🪕' },
     ],
   },
 ];
 
 const FAQS = [
   { q: '¿Cuál es el origen de la Fiesta de los Diablitos?', a: 'Nació antes de 1654. Se cree que su origen está ligado a la época de los esclavos africanos, quienes al finalizar el año recibían permiso para celebrar y expresar su identidad mediante disfraces, música, danza y sátira.' },
-  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra del 22 al 31 de diciembre de 2026. Es la festividad más antigua de Antioquia, con más de 370 años de historia.' },
-  { q: '¿Dónde se celebra la Fiesta de los Diablitos?', a: 'En el municipio de Santa Fe de Antioquia. El evento central suele realizarse en el Parque Principal y sus alrededores.' },
+  { q: '¿Cuándo es la Fiesta de los Diablitos 2026?', a: 'Se celebra del 22 al 31 de diciembre de 2026. Es una de las festividades más antiguas de Antioquia y de Colombia, con más de 370 años de historia.' },
+  { q: '¿Dónde se celebra la Fiesta de los Diablitos?', a: 'En el municipio de Santa Fe de Antioquia. El evento central se realiza en el Parque Principal y sus alrededores.' },
   { q: '¿Hay que pagar entrada?', a: 'La mayoría de los eventos y desfiles son de entrada libre y para toda la familia. Los conciertos nocturnos pueden tener restricciones de edad.' },
   { q: '¿Qué es la candanga?', a: 'Es un conjunto musical tradicional de la región, acompañado de guitarras y tambores. En las danzas callejeras, hombres y mujeres improvisan versos al estilo de la trova paisa para comentar, criticar o satirizar hechos del entorno local.' },
+  { q: '¿La fiesta hace alusión al diablo?', a: 'No. Los diablitos hacen alusión a las diabluras y travesuras con las que se divierten, más no a un ente como el diablo. No es una fiesta pagana ni incluye la quema del diablo (esa práctica corresponde a otras celebraciones como la de Riosucio, Caldas).' },
   { q: '¿Qué artistas se presentarán en la Fiesta de los Diablitos 2026?', a: 'El cartel confirmado incluye a Jhony Rivera, Afrosound, Paola Jara, Luis Mateus, Hermanos Lebrón, Ñejo (Puerto Rico) y Evert Vargas. La organización irá revelando los horarios exactos de cada presentación.' },
 ];
 
@@ -113,7 +114,7 @@ export default async function FiestaDiablitosPage() {
     '@type': 'Festival',
     '@id': `${pageUrl}#evento`,
     name: 'Fiesta de los Diablitos 2026',
-    description: 'El carnaval más antiguo de Antioquia con más de 370 años de historia. Celebración tradicional y cultural en Santa Fe de Antioquia. Música, desfiles, la candanga y tradición del 22 al 31 de diciembre de 2026.',
+    description: 'Una de las festividades más antiguas de Colombia con más de 370 años de historia. Celebración tradicional y cultural en Santa Fe de Antioquia. Música, desfiles, la candanga y tradición del 22 al 31 de diciembre de 2026.',
     startDate: '2026-12-22T10:00:00-05:00',
     endDate: '2026-12-31T23:59:00-05:00',
     url: pageUrl,
@@ -139,7 +140,7 @@ export default async function FiestaDiablitosPage() {
     },
     organizer: {
       '@type': 'Organization',
-      name: 'Organizadores de la Fiesta de los Diablitos',
+      name: 'Corporación Fiesta del Diablito',
       url: pageUrl
     },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'COP', availability: 'https://schema.org/InStock', url: pageUrl },
@@ -204,7 +205,7 @@ export default async function FiestaDiablitosPage() {
               </div>
 
               <p className="mt-6 text-lg text-red-50 font-medium max-w-xl leading-relaxed">
-                El carnaval más antiguo de Antioquia. Una celebración que mezcla lo indígena, lo africano y lo español en un torbellino de máscaras, música de candanga y tradición. ¡Cartel confirmado con Paola Jara, Ñejo, Afrosound, Luis Mateus y más!
+                Una de las festividades más antiguas de Colombia. Una celebración que mezcla lo indígena, lo africano y lo español en un torbellino de máscaras de barro, música de candanga y tradición. ¡Cartel confirmado con Paola Jara, Ñejo, Afrosound, Luis Mateus y más!
               </p>
 
               <div className="mt-8 flex gap-4">
@@ -222,7 +223,7 @@ export default async function FiestaDiablitosPage() {
                 <span aria-hidden="true">👹</span> MÁSCARAS DE BARRO
               </div>
               <div className="absolute -top-4 -right-4 bg-white text-red-700 font-black px-6 py-3 rounded-2xl rotate-6 shadow-xl z-30">
-                <span aria-hidden="true">🔥</span> QUEMA DEL DIABLO
+                <span aria-hidden="true">🎭</span> DIABLURAS Y TRADICIÓN
               </div>
             </div>
           </div>
@@ -233,7 +234,7 @@ export default async function FiestaDiablitosPage() {
           {[
             { t: 'Desfiles y Comparsas', d: 'Por confirmar horario', i: '👹' },
             { t: 'Música en Vivo', d: 'Paola Jara, Ñejo, Afrosound y más', i: '🎸' },
-            { t: 'Tradición', d: 'La esperada Quema del Diablo', i: '🔥' },
+            { t: 'Tradición', d: 'Candanga, máscaras de barro y diabluras', i: '🎭' },
           ].map((item) => (
             <div key={item.t} className="bg-white dark:bg-zinc-900 dark:border-zinc-800 rounded-2xl p-5 shadow-xl border border-red-200 dark:border-red-900/30 flex gap-4">
               <div className="text-3xl" aria-hidden="true">{item.i}</div>
@@ -328,7 +329,7 @@ export default async function FiestaDiablitosPage() {
                 </div>
                 <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
                   <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">El Origen (Antes de 1654)</h3>
-                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Considerada la fiesta más antigua de Antioquia, su origen se remonta a la época colonial. Se cree que nació cuando los esclavos africanos recibían permiso para celebrar al finalizar el año, expresando su identidad a través de disfraces, música y sátira.</p>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Considerada una de las fiestas más antiguas de Colombia y del departamento de Antioquia, su origen se remonta a la época colonial. Se cree que nació cuando los esclavos africanos recibían permiso para celebrar al finalizar el año, expresando su identidad a través de disfraces, música y sátira.</p>
                 </div>
               </div>
 
@@ -339,7 +340,7 @@ export default async function FiestaDiablitosPage() {
                 </div>
                 <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
                   <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">La Mezcla de Culturas</h3>
-                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Conocida como el Carnaval de los Diablitos, refleja una compleja mezcla de influencias indígenas, africanas y españolas. Esta fusión se manifiesta en la <strong className="text-zinc-900 dark:text-white">candanga</strong>: un conjunto musical de guitarras y tambores donde se improvisan versos al estilo de la trova paisa para satirizar la realidad local.</p>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">Refleja una compleja mezcla de influencias indígenas, africanas y españolas. Esta fusión se manifiesta en la <strong className="text-zinc-900 dark:text-white">candanga</strong>: un conjunto musical de guitarras y tambores donde se improvisan versos al estilo de la trova paisa para satirizar la realidad local.</p>
                 </div>
               </div>
 
@@ -349,8 +350,8 @@ export default async function FiestaDiablitosPage() {
                   3
                 </div>
                 <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-orange-50 dark:bg-zinc-800/50 border border-orange-200 dark:border-zinc-700 shadow-sm">
-                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">Las Máscaras de Barro</h3>
-                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">El uso de máscaras fabricadas con arcilla y pintadas a mano por los artesanos de la región representa la libertad de ser otro. Es un oficio que se transmite de abuelos a nietos, buscando preservar el anonimato que permitía que los diablitos festejaran diciendo: <strong className="text-zinc-900 dark:text-white">"¡adivine quién soy!"</strong>.</p>
+                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">Las Máscaras de Barro y las Diabluras</h3>
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">El uso de máscaras fabricadas con arcilla y pintadas a mano por los artesanos de la región representa la libertad de ser otro y hace alusión a las <strong className="text-zinc-900 dark:text-white">diabluras y travesuras</strong> con las que se divierten, más no a un ente como el diablo. Es un oficio que se transmite de abuelos a nietos, buscando preservar el anonimato que permitía que los diablitos festejaran diciendo: <strong className="text-zinc-900 dark:text-white">"¡adivine quién soy!"</strong>.</p>
                 </div>
               </div>
             </div>
@@ -364,7 +365,7 @@ export default async function FiestaDiablitosPage() {
             <div className="mt-4 grid md:grid-cols-2 gap-8 text-zinc-700 dark:text-zinc-300 leading-relaxed">
               <div>
                 <h3 className="font-black text-lg text-zinc-900 dark:text-white">Ubicación del evento</h3>
-                <p className="mt-2">El evento principal se realiza en el municipio. Te recomendamos llegar temprano para encontrar parqueadero y un buen lugar en los desfiles.</p>
+                <p className="mt-2">El evento principal se realiza en el Parque Principal de Santa Fe de Antioquia y sus alrededores. Te recomendamos llegar temprano para encontrar parqueadero y un buen lugar en los desfiles.</p>
                 <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-600 to-orange-500 px-5 py-2.5 font-bold text-white hover:opacity-90 transition">
                   <MapPin className="h-4 w-4" aria-hidden="true" /> Ver ubicación en Google Maps
                 </a>
@@ -392,9 +393,12 @@ export default async function FiestaDiablitosPage() {
             <div>
               <h2 className="text-3xl font-black text-white">¿De qué trata la Fiesta de los Diablitos?</h2>
               <div className="mt-4 space-y-4 text-zinc-300 leading-relaxed">
-                <p>La <strong className="text-white">Fiesta de los Diablitos</strong> es una manifestación cultural que mezcla el sincretismo religioso con el folclor popular. Durante esta fecha, las calles se llenan de color, disfraces y música.</p>
-                <p>Uno de los momentos más esperados es el ritual de <strong className="text-white">la quema del diablo</strong>, un acto simbólico que representa la purificación y el inicio de las festividades de fin de año.</p>
+                <p>La <strong className="text-white">Fiesta de los Diablitos</strong> es una manifestación cultural que forma parte del patrimonio histórico de Santa Fe de Antioquia y del occidente antioqueño. Durante esta fecha, las calles se llenan de color, máscaras de barro, música y tradición.</p>
+                <p>Es importante aclarar que <strong className="text-white">no es una celebración pagana ni un carnaval</strong>, y no hace alusión al diablo ni incluye la quema del diablo. Los diablitos representan las diabluras y travesuras con las que se divierten los participantes.</p>
                 <p>Prepárate para disfrutar de comparsas, gastronomía local, artesanías y una programación musical que este 2026 promete ser histórica con artistas confirmados como Paola Jara, Ñejo, Afrosound, Jhony Rivera, Luis Mateus, Hermanos Lebrón y Evert Vargas.</p>
+              </div>
+              <div className="mt-6 p-4 bg-zinc-800/70 rounded-xl border border-zinc-700 text-xs text-zinc-400">
+                <strong className="text-zinc-200">Nota de rectificación:</strong> Ooasys acata y respeta la información oficial de la <em>Corporación Fiesta del Diablito</em>, entidad que salvaguarda esta tradición. Corregimos cualquier referencia errónea sobre quema del diablo o celebraciones paganas.
               </div>
             </div>
 
