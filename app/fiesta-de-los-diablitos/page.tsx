@@ -9,7 +9,8 @@ export const revalidate = 3600;
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ooasys.com';
 const pageUrl = `${baseUrl}/fiesta-de-los-diablitos`;
-const ogImage = '/los-diablitos.jpeg'; 
+const ogImage = '/los-diablitos.jpeg';
+const openGraph = '/diablitos.PNG'
 const imgHero = '/diablosss.jpg';
 
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     siteName: 'Ooasys',
     type: 'website',
     locale: 'es_CO',
-    images: [{ url: ogImage, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026 - Santa Fe de Antioquia' }],
+    images: [{ url: openGraph, width: 1200, height: 630, alt: 'Fiesta de los Diablitos 2026 - Santa Fe de Antioquia' }],
   },
   twitter: {
     card: 'summary_large_image',
