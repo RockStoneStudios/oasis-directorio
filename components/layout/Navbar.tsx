@@ -392,34 +392,47 @@ export function Navbar({ municipalities = [] }: NavbarProps) {
                       <span className="font-bold text-[#1C1917] dark:text-white">Ooasys</span>
                     </SheetTitle>
                   </SheetHeader>
-                  <nav className="flex flex-col gap-2 mt-6">
-                    <Link href="/categorias" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><Grid3x3 className="h-5 w-5" />Buscar por Categoría</Link>
-                    <Link href="/mapa" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><MapPin className="h-5 w-5" />Cerca de mí</Link>
-                    {/* <Link href="/atm" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><BadgeDollarSign className="h-5 w-5" /> ¿Dónde retirar dinero?</Link> */}
-                    <Link href="/estereo" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><RadioIcon className="h-5 w-5" /> Emisoras del occidente antioqueño</Link>
-                    
-                 
-                    <Link
-                      href="/preguntas-frecuentes"
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"
-                    >
-                      <HelpCircle className="h-5 w-5" />
-                      Preguntas Frecuentes
-                    </Link>
+                 <nav className="flex flex-col gap-2 mt-6">
+  <Link href="/categorias" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><Grid3x3 className="h-5 w-5" />Buscar por Categoría</Link>
+  <Link href="/mapa" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><MapPin className="h-5 w-5" />Cerca de mí</Link>
+  {/* <Link href="/atm" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><BadgeDollarSign className="h-5 w-5" /> ¿Dónde retirar dinero?</Link> */}
 
-                    <div className="h-px bg-[#E7E5E4] dark:bg-[#44403C] my-2" />
-                    <Link href="/business" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all">Negocios</Link>
-                    <Link href="/sobre-nosotros" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all">Quienes Somos</Link>
+  {/* 🔥 ENLACE RESALTADO FIESTA DE LOS DIABLITOS */}
+  <Link
+    href="/fiesta-de-los-diablitos"
+    onClick={() => setIsOpen(false)}
+    className="flex items-center justify-between px-4 py-3 text-base font-black rounded-lg bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 text-white shadow-md hover:opacity-95 hover:scale-[1.01] transition-all border border-orange-400/50"
+  >
+    <span className="flex items-center gap-3">
+      <span className="text-xl" aria-hidden="true">👹</span>
+      Fiesta de los Diablitos 2026
+    </span>
+    
+  </Link>
 
-                    {user && (
-                      <>
-                        <div className="h-px bg-[#E7E5E4] dark:bg-[#44403C] my-2" />
-                        <Link href="/saved" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><Heart className="h-5 w-5" /> Guardados</Link>
-                        <Link href="/profile" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><User className="h-5 w-5" /> Mi perfil</Link>
-                      </>
-                    )}
-                  </nav>
+  <Link href="/estereo" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><RadioIcon className="h-5 w-5" /> Emisoras del occidente antioqueño</Link>
+
+  <Link
+    href="/preguntas-frecuentes"
+    onClick={() => setIsOpen(false)}
+    className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"
+  >
+    <HelpCircle className="h-5 w-5" />
+    Preguntas Frecuentes
+  </Link>
+
+  <div className="h-px bg-[#E7E5E4] dark:bg-[#44403C] my-2" />
+  <Link href="/business" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all">Negocios</Link>
+  <Link href="/sobre-nosotros" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all">Quienes Somos</Link>
+
+  {user && (
+    <>
+      <div className="h-px bg-[#E7E5E4] dark:bg-[#44403C] my-2" />
+      <Link href="/saved" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><Heart className="h-5 w-5" /> Guardados</Link>
+      <Link href="/profile" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg text-[#44403C] dark:text-[#D6D3D1] hover:text-[#14B8A6] hover:bg-[#14B8A6]/10 transition-all"><User className="h-5 w-5" /> Mi perfil</Link>
+    </>
+  )}
+</nav>
                 </SheetContent>
               </Sheet>
             </>
