@@ -21,7 +21,7 @@ interface BusinessWithPoint {
 // Actualizamos las coordenadas de los parques para que coincidan con las de MapaClient
 const PARQUES: Record<string, { lat: number; lng: number }> = {
   sopetran: { lat: 6.500962, lng: -75.742505 },
-  san_jeronimo: { lat: 6.443258, lng: -75.729591 }, 
+  san_jeronimo: { lat: 6.443258, lng: -75.729591 },
   santa_fe: { lat: 6.556077, lng: -75.826861 },
   olaya: { lat: 6.627451, lng: -75.778905 },
   liborina: { lat: 6.677481, lng: -75.811774 },
@@ -127,11 +127,28 @@ export function BusinessMapView({ businesses, className }: { businesses: any[], 
         />
 
         {businessesWithPoints.map((item) => {
-          let iconUrl = null;
+          let iconUrl: string | null = null;
+          
           try {
-            if (item.business.marker?.icon2d?.asset?.url) iconUrl = item.business.marker.icon2d.asset.url;
-            else if (item.business.marker?.icon2d) iconUrl = urlFor(item.business.marker.icon2d).width(120).url();
-          } catch {}
+            const icon2d = item.business.marker?.icon2d;
+            if (icon2d) {
+              // Siempre intentamos usar urlFor primero para optimizar desde el CDN de Sanity
+              iconUrl = urlFor(icon2d)
+                .width(120)
+                .height(120)
+                .fit("max")
+                .auto("format")
+                .quality(80)
+                .url();
+            }
+          } catch {
+            // Fallback: si no es un asset de Sanity o urlFor falla, usamos la URL cruda con parámetros de optimización
+            const rawUrl = item.business.marker?.icon2d?.asset?.url;
+            if (rawUrl) {
+              const separator = rawUrl.includes("?") ? "&" : "?";
+              iconUrl = `${rawUrl}${separator}w=120&h=120&fit=max&auto=format&q=80`;
+            }
+          }
 
           const scale = item.business.marker?.scale || 1;
 
@@ -154,6 +171,8 @@ export function BusinessMapView({ businesses, className }: { businesses: any[], 
                   <img
                     src={iconUrl}
                     alt={item.business.name}
+                    width={120}
+                    height={120}
                     className="w-11 h-11 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.7)]"
                     loading="lazy"
                   />
