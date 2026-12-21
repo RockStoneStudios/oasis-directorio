@@ -385,18 +385,18 @@ export function BusinessMapView({
             const icon2d = item.business.marker?.icon2d;
             if (icon2d) {
               iconUrl = urlFor(icon2d)
-                .width(120)
-                .height(120)
+                .width(88)
+                .height(88)
                 .fit("max")
                 .auto("format")
-                .quality(80)
+                .quality(65)
                 .url();
             }
           } catch {
             const rawUrl = item.business.marker?.icon2d?.asset?.url;
             if (rawUrl) {
               const separator = rawUrl.includes("?") ? "&" : "?";
-              iconUrl = `${rawUrl}${separator}w=120&h=120&fit=max&auto=format&q=80`;
+              iconUrl = `${rawUrl}${separator}w=88&h=88&fit=max&auto=format&q=65`;
             }
           }
 
@@ -422,8 +422,8 @@ export function BusinessMapView({
                     <img
                       src={iconUrl}
                       alt={item.business.name}
-                      width={120}
-                      height={120}
+                      width={88}
+                      height={88}
                       className="w-11 h-11 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.7)]"
                       loading="lazy"
                     />
