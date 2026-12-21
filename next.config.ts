@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: false,
     optimizePackageImports: ["lucide-react", "leaflet"],
-    inlineCss: true,
     webpackBuildWorker: true,
     mdxRs: true,
   },
