@@ -255,7 +255,6 @@ interface BusinessWithPoint {
   point: LatLng;
 }
 
-// Coordenadas de los parques
 const PARQUES: Record<string, { lat: number; lng: number }> = {
   sopetran: { lat: 6.500962, lng: -75.742505 },
   san_jeronimo: { lat: 6.443258, lng: -75.729591 },
@@ -277,7 +276,7 @@ export function BusinessMapView({
   const mapRef = useRef<any>(null);
   const { resolvedTheme } = useTheme();
 
-  // Detectar móvil para aligerar el mapa (terrain, 3D, flyTo)
+  // Detectar móvil (para ajustar intensidad de efectos, no para quitar el flyTo)
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
@@ -311,7 +310,7 @@ export function BusinessMapView({
     );
   }, []);
 
-  // --- ENTRADA CINEMATOGRÁFICA (más ligera en móvil) ---
+  // --- ENTRADA CINEMATOGRÁFICA (activa en móvil y escritorio) ---
   const doCinematicFly = useCallback(() => {
     if (!mapRef.current) return;
     const map = mapRef.current.getMap();
@@ -333,10 +332,10 @@ export function BusinessMapView({
 
     map.flyTo({
       center: [center.lng, center.lat],
-      zoom: isMobile ? 14 : 16,
-      pitch: isMobile ? 0 : 61,
-      bearing: isMobile ? 0 : -15,
-      duration: isMobile ? 600 : 2700,
+      zoom: isMobile ? 15 : 16,
+      pitch: isMobile ? 45 : 61,   // en móvil un poco menos de inclinación para no exigir tanto
+      bearing: isMobile ? -10 : -15,
+      duration: isMobile ? 1800 : 2700, // en móvil un poco más corto
       essential: true,
     });
   }, [userLocation, isMobile]);
@@ -356,31 +355,28 @@ export function BusinessMapView({
           longitude: -75.742505,
           latitude: 6.500962,
           zoom: 14,
-          pitch: isMobile ? 0 : 25,
-          bearing: isMobile ? 0 : -20,
+          pitch: 25,
+          bearing: -20,
         }}
         style={{ width: "100%", height: "100%" }}
         mapStyle={currentMapStyle}
-        terrain={isMobile ? undefined : { source: "mapbox-dem", exaggeration: 1.5 }}
+        terrain={{ source: "mapbox-dem", exaggeration: 1.5 }}
       >
         <NavigationControl position="top-right" />
 
-        {/* Capa 3D solo en escritorio */}
-        {!isMobile && (
-          <Layer
-            id="3d-buildings"
-            source="composite"
-            source-layer="building"
-            filter={["==", "extrude", "true"]}
-            type="fill-extrusion"
-            paint={{
-              "fill-extrusion-color": resolvedTheme === "dark" ? "#ffffff" : "#aaa",
-              "fill-extrusion-height": ["get", "height"],
-              "fill-extrusion-base": ["get", "min_height"],
-              "fill-extrusion-opacity": resolvedTheme === "dark" ? 0.7 : 0.5,
-            }}
-          />
-        )}
+        <Layer
+          id="3d-buildings"
+          source="composite"
+          source-layer="building"
+          filter={["==", "extrude", "true"]}
+          type="fill-extrusion"
+          paint={{
+            "fill-extrusion-color": resolvedTheme === "dark" ? "#ffffff" : "#aaa",
+            "fill-extrusion-height": ["get", "height"],
+            "fill-extrusion-base": ["get", "min_height"],
+            "fill-extrusion-opacity": resolvedTheme === "dark" ? 0.7 : 0.5,
+          }}
+        />
 
         {businessesWithPoints.map((item) => {
           let iconUrl: string | null = null;
@@ -417,7 +413,6 @@ export function BusinessMapView({
                 setSelectedBusiness(item);
               }}
             >
-              {/* Wrapper externo: animación de entrada de 2s que se detiene */}
               <div className="marker-pop">
                 <div
                   className="group cursor-pointer flex flex-col items-center hover:z-50 transition-transform duration-300 hover:scale-[1.3]"
