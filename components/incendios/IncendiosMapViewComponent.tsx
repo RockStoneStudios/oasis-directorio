@@ -188,6 +188,94 @@ function IncendiosMapViewComponent() {
     }, labelLayer?.id);
   };
 
+  const cargarPoligonosIdeam = async (map: mapboxgl.Map) => {
+    try {
+      const res = await fetch('/api/ideam-poligonos');
+      if (!res.ok) return;
+      const geojson = await res.json();
+      if (!geojson?.features?.length) return;
+
+      if (map.getSource('ideam-alertas')) {
+        (map.getSource('ideam-alertas') as mapboxgl.GeoJSONSource).setData(geojson);
+        return;
+      }
+
+      map.addSource('ideam-alertas', {
+        type: 'geojson',
+        data: geojson,
+      });
+
+      map.addLayer({
+        id: 'ideam-alertas-fill',
+        type: 'fill',
+        source: 'ideam-alertas',
+        paint: {
+          'fill-color': [
+            'match',
+            ['downcase', ['to-string', ['coalesce', ['get', 'NIVEL_ALERTA'], ['get', 'alerta'], ['get', 'CATEGORIA'], '']]],
+            'roja', '#dc2626',
+            'alerta roja', '#dc2626',
+            'alta', '#dc2626',
+            'naranja', '#f97316',
+            'alerta naranja', '#f97316',
+            'moderada', '#f97316',
+            'amarilla', '#eab308',
+            'alerta amarilla', '#eab308',
+            'baja', '#eab308',
+            '#64748b'
+          ],
+          'fill-opacity': 0.28,
+        },
+      });
+
+      map.addLayer({
+        id: 'ideam-alertas-line',
+        type: 'line',
+        source: 'ideam-alertas',
+        paint: {
+          'line-color': [
+            'match',
+            ['downcase', ['to-string', ['coalesce', ['get', 'NIVEL_ALERTA'], ['get', 'alerta'], ['get', 'CATEGORIA'], '']]],
+            'roja', '#b91c1c',
+            'alerta roja', '#b91c1c',
+            'alta', '#b91c1c',
+            'naranja', '#ea580c',
+            'alerta naranja', '#ea580c',
+            'moderada', '#ea580c',
+            'amarilla', '#ca8a04',
+            'alerta amarilla', '#ca8a04',
+            'baja', '#ca8a04',
+            '#475569'
+          ],
+          'line-width': 1.5,
+        },
+      });
+
+      map.on('click', 'ideam-alertas-fill', (e) => {
+        const props = e.features?.[0]?.properties;
+        if (!props) return;
+        const nombrePoligono = normalizarTexto(
+          String(props.MUNICIPIO ?? props.NOM_MUN ?? props.municipio ?? props.NOMBRE ?? '')
+        );
+        const matchMuni = MUNICIPIOS.slice(1).find((m) =>
+          nombrePoligono.includes(normalizarTexto(m.nombre))
+        );
+        if (matchMuni) {
+          seleccionarMunicipio(matchMuni);
+        }
+      });
+
+      map.on('mouseenter', 'ideam-alertas-fill', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'ideam-alertas-fill', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    } catch (err) {
+      console.error('⚠️ Error cargando polígonos IDEAM:', err);
+    }
+  };
+
   // 1. Carga CSV NASA FIRMS
   useEffect(() => {
     async function cargarDatosIncendios() {
@@ -261,37 +349,17 @@ function IncendiosMapViewComponent() {
         const raw: any[] = await res.json();
 
         const normalizadas: AlertaIdeam[] = raw
-          .map((item) => {
-            const depto = String(
-              item.departamento ?? item.nom_dpto ?? item.dpto ?? ''
-            );
-            const muni = String(
-              item.municipio ?? item.nom_mun ?? item.ciudad ?? ''
-            );
-            const nivel = String(
-              item.alerta ?? item.nivel_alerta ?? item.categoria ?? item.estado ?? 'Alerta'
-            );
-            const fecha = String(
-              item.fecha ?? item.fecha_boletin ?? item.fecha_emision ?? item.fecha_corte ?? ''
-            );
-            const descripcion = String(
-              item.descripcion ?? item.observaciones ?? item.mensaje ?? ''
-            );
-
-            return {
-              municipio: muni || 'No especificado',
-              departamento: depto,
-              nivel,
-              fecha,
-              descripcion,
-            };
-          })
-          .filter((a) =>
-            !a.departamento || normalizarTexto(a.departamento).includes('antioquia')
-          );
+          .map((item) => ({
+            municipio: String(item.municipio ?? item.nom_mun ?? item.ciudad ?? 'No especificado'),
+            departamento: String(item.departamento ?? item.nom_dpto ?? item.dpto ?? ''),
+            nivel: String(item.alerta ?? item.nivel_alerta ?? item.categoria ?? item.estado ?? 'Alerta'),
+            fecha: String(item.fecha ?? item.fecha_boletin ?? item.fecha_emision ?? item.fecha_corte ?? ''),
+            descripcion: String(item.descripcion ?? item.observaciones ?? item.mensaje ?? ''),
+          }))
+          .filter((a) => !a.departamento || normalizarTexto(a.departamento).includes('antioquia'));
 
         setAlertasIdeam(normalizadas);
-      } catch (err: any) {
+      } catch (err) {
         console.error("⚠️ Error consultando IDEAM:", err);
         setErrorIdeam('No se pudieron obtener las alertas del IDEAM.');
         setAlertasIdeam([]);
@@ -366,12 +434,18 @@ function IncendiosMapViewComponent() {
 
       mapRef.current = map;
       map.addControl(new mapboxgl.NavigationControl(), 'top-right');
-      map.on('style.load', () => inject3DBuildings(map));
+      map.on('style.load', () => {
+        inject3DBuildings(map);
+        cargarPoligonosIdeam(map);
+      });
       map.on('click', () => closeAllPopups());
     } else {
       mapRef.current.setStyle(mapStyle);
       mapRef.current.once('style.load', () => {
-        if (mapRef.current) inject3DBuildings(mapRef.current);
+        if (mapRef.current) {
+          inject3DBuildings(mapRef.current);
+          cargarPoligonosIdeam(mapRef.current);
+        }
       });
     }
   }, [resolvedTheme]);
@@ -561,7 +635,7 @@ function IncendiosMapViewComponent() {
           Monitoreo Térmico — Occidente Cercano y Medio
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-2xl">
-          NASA FIRMS, Open-Meteo y alertas oficiales del IDEAM integradas por municipio.
+          NASA FIRMS, Open-Meteo, alertas IDEAM y polígonos oficiales de amenaza integrados por municipio.
         </p>
 
         <div className="flex flex-wrap gap-2 mt-4">
