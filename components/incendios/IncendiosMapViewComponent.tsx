@@ -334,16 +334,14 @@ function IncendiosMapViewComponent() {
     cargarDatosIncendios();
   }, []);
 
-  // 2. Carga API IDEAM (Alertas de Incendios en datos.gov.co)
+  // 2. Carga API IDEAM via proxy (evita 403)
   useEffect(() => {
     async function cargarAlertasIdeam() {
       try {
         setLoadingIdeam(true);
         setErrorIdeam(null);
 
-        const res = await fetch(
-          'https://www.datos.gov.co/resource/vnzc-4d6e.json?$limit=1000'
-        );
+        const res = await fetch('/api/ideam-alertas');
         if (!res.ok) throw new Error(`Error IDEAM (${res.status})`);
 
         const raw: any[] = await res.json();
