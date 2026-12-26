@@ -14,7 +14,7 @@ interface Municipio {
   nombre: string;
   coords: [number, number]; // [lng, lat]
   zoom: number;
-  radioKm: number; // Radio para filtrar focos cercanos
+  radioKm: number;
 }
 
 const MUNICIPIOS: Municipio[] = [
@@ -38,6 +38,14 @@ interface FocoIncendio {
   daynight: string;
 }
 
+interface AlertaIdeam {
+  municipio: string;
+  departamento: string;
+  nivel: string;
+  fecha: string;
+  descripcion: string;
+}
+
 interface ClimaOpenMeteo {
   temperature: number;
   humidity: number;
@@ -51,6 +59,14 @@ interface ClimaOpenMeteo {
     bg: string;
     detalle: string;
   };
+}
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
 }
 
 function gradosACardinal(grados: number): string {
@@ -96,6 +112,20 @@ function calcularRiesgoPropagacion(temp: number, humidity: number, windSpeed: nu
   };
 }
 
+function badgeAlertaIdeam(nivel: string): string {
+  const n = normalizarTexto(nivel);
+  if (n.includes('roja') || n.includes('alta') || n.includes('extrema')) {
+    return 'bg-red-100 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900';
+  }
+  if (n.includes('naranja') || n.includes('moderada') || n.includes('media')) {
+    return 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-900';
+  }
+  if (n.includes('amarilla') || n.includes('baja')) {
+    return 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900';
+  }
+  return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+}
+
 function IncendiosMapViewComponent() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -110,6 +140,10 @@ function IncendiosMapViewComponent() {
   const [municipioActivo, setMunicipioActivo] = useState<Municipio>(MUNICIPIOS[0]);
   const [clima, setClima] = useState<ClimaOpenMeteo | null>(null);
   const [loadingClima, setLoadingClima] = useState<boolean>(true);
+
+  const [alertasIdeam, setAlertasIdeam] = useState<AlertaIdeam[]>([]);
+  const [loadingIdeam, setLoadingIdeam] = useState<boolean>(true);
+  const [errorIdeam, setErrorIdeam] = useState<string | null>(null);
 
   const { resolvedTheme } = useTheme();
 
@@ -212,7 +246,64 @@ function IncendiosMapViewComponent() {
     cargarDatosIncendios();
   }, []);
 
-  // 2. Recarga Open-Meteo cada vez que cambia municipioActivo
+  // 2. Carga API IDEAM (Alertas de Incendios en datos.gov.co)
+  useEffect(() => {
+    async function cargarAlertasIdeam() {
+      try {
+        setLoadingIdeam(true);
+        setErrorIdeam(null);
+
+        const res = await fetch(
+          'https://www.datos.gov.co/resource/vnzc-4d6e.json?$limit=1000'
+        );
+        if (!res.ok) throw new Error(`Error IDEAM (${res.status})`);
+
+        const raw: any[] = await res.json();
+
+        const normalizadas: AlertaIdeam[] = raw
+          .map((item) => {
+            const depto = String(
+              item.departamento ?? item.nom_dpto ?? item.dpto ?? ''
+            );
+            const muni = String(
+              item.municipio ?? item.nom_mun ?? item.ciudad ?? ''
+            );
+            const nivel = String(
+              item.alerta ?? item.nivel_alerta ?? item.categoria ?? item.estado ?? 'Alerta'
+            );
+            const fecha = String(
+              item.fecha ?? item.fecha_boletin ?? item.fecha_emision ?? item.fecha_corte ?? ''
+            );
+            const descripcion = String(
+              item.descripcion ?? item.observaciones ?? item.mensaje ?? ''
+            );
+
+            return {
+              municipio: muni || 'No especificado',
+              departamento: depto,
+              nivel,
+              fecha,
+              descripcion,
+            };
+          })
+          .filter((a) =>
+            !a.departamento || normalizarTexto(a.departamento).includes('antioquia')
+          );
+
+        setAlertasIdeam(normalizadas);
+      } catch (err: any) {
+        console.error("⚠️ Error consultando IDEAM:", err);
+        setErrorIdeam('No se pudieron obtener las alertas del IDEAM.');
+        setAlertasIdeam([]);
+      } finally {
+        setLoadingIdeam(false);
+      }
+    }
+
+    cargarAlertasIdeam();
+  }, []);
+
+  // 3. Recarga Open-Meteo cada vez que cambia municipioActivo
   useEffect(() => {
     async function cargarClima() {
       try {
@@ -252,7 +343,7 @@ function IncendiosMapViewComponent() {
     cargarClima();
   }, [municipioActivo]);
 
-  // 3. Control de mapa Mapbox
+  // 4. Control de mapa Mapbox
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -294,7 +385,7 @@ function IncendiosMapViewComponent() {
     };
   }, []);
 
-  // 4. Etiquetas clicables de municipios en el mapa
+  // 5. Etiquetas clicables de municipios en el mapa
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -326,7 +417,7 @@ function IncendiosMapViewComponent() {
     });
   }, [municipioActivo, resolvedTheme]);
 
-  // 5. Filtrado de focos según municipio seleccionado
+  // 6. Filtrado de focos FIRMS por municipio
   const focosFiltrados = useMemo(() => {
     if (municipioActivo.id === 'todos') return focos;
     const [mLng, mLat] = municipioActivo.coords;
@@ -335,7 +426,19 @@ function IncendiosMapViewComponent() {
     );
   }, [focos, municipioActivo]);
 
-  // 6. Renderizado de Marcadores de Incendios
+  // 7. Filtrado de alertas IDEAM por municipio o subregión
+  const alertasIdeamFiltradas = useMemo(() => {
+    if (municipioActivo.id === 'todos') {
+      const nombresSubregion = MUNICIPIOS.slice(1).map((m) => normalizarTexto(m.nombre));
+      return alertasIdeam.filter((a) =>
+        nombresSubregion.some((n) => normalizarTexto(a.municipio).includes(n))
+      );
+    }
+    const target = normalizarTexto(municipioActivo.nombre);
+    return alertasIdeam.filter((a) => normalizarTexto(a.municipio).includes(target));
+  }, [alertasIdeam, municipioActivo]);
+
+  // 8. Renderizado de Marcadores de Incendios
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -418,7 +521,6 @@ function IncendiosMapViewComponent() {
         popup.setLngLat([lng, lat]).addTo(map);
         currentPopupRef.current = popup;
 
-        // Buscar el municipio más cercano al foco clicado y actualizar sus datos
         let masCercano = MUNICIPIOS[1];
         let minDist = Infinity;
         for (const m of MUNICIPIOS.slice(1)) {
@@ -459,10 +561,9 @@ function IncendiosMapViewComponent() {
           Monitoreo Térmico — Occidente Cercano y Medio
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-2xl">
-          Haz clic en cualquier municipio del mapa o en los botones para ver sus alertas térmicas y el clima en tiempo real.
+          NASA FIRMS, Open-Meteo y alertas oficiales del IDEAM integradas por municipio.
         </p>
 
-        {/* Selector rápido de municipios */}
         <div className="flex flex-wrap gap-2 mt-4">
           {MUNICIPIOS.map((muni) => {
             const active = municipioActivo.id === muni.id;
@@ -486,7 +587,7 @@ function IncendiosMapViewComponent() {
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="space-y-6 lg:col-span-1">
-          {/* Tarjeta 1: Alertas FIRMS */}
+          {/* Tarjeta 1: NASA FIRMS */}
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
@@ -551,7 +652,7 @@ function IncendiosMapViewComponent() {
             )}
           </div>
 
-          {/* Tarjeta 2: Cruce Meteorológico Open-Meteo */}
+          {/* Tarjeta 2: Open-Meteo */}
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
             <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4">
               Clima — {municipioActivo.nombre}
@@ -603,9 +704,58 @@ function IncendiosMapViewComponent() {
               <p className="text-xs text-slate-500">No se pudo cargar el clima en este momento.</p>
             )}
           </div>
+
+          {/* Tarjeta 3: Alertas Oficiales IDEAM */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                Alertas IDEAM
+              </h2>
+              <span className="text-[10px] text-slate-400">datos.gov.co</span>
+            </div>
+
+            {loadingIdeam ? (
+              <div className="flex items-center space-x-2 text-slate-500 text-sm">
+                <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                <span>Consultando alertas oficiales...</span>
+              </div>
+            ) : errorIdeam ? (
+              <p className="text-xs text-red-500">{errorIdeam}</p>
+            ) : alertasIdeamFiltradas.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Sin alertas vigentes reportadas por el IDEAM para {municipioActivo.nombre}.
+              </p>
+            ) : (
+              <ul className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                {alertasIdeamFiltradas.slice(0, 12).map((alerta, idx) => (
+                  <li
+                    key={`${alerta.municipio}-${idx}`}
+                    className="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                        {alerta.municipio}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${badgeAlertaIdeam(alerta.nivel)}`}>
+                        {alerta.nivel}
+                      </span>
+                    </div>
+                    {alerta.descripcion && (
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
+                        {alerta.descripcion}
+                      </p>
+                    )}
+                    {alerta.fecha && (
+                      <p className="text-[10px] text-slate-400">{alerta.fecha}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
-        <div className="lg:col-span-2 h-[580px] w-full bg-slate-100 dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
+        <div className="lg:col-span-2 h-[680px] w-full bg-slate-100 dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
           <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
         </div>
       </div>
