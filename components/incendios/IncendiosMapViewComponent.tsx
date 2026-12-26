@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useTheme } from "next-themes";
@@ -9,34 +9,127 @@ import { useTheme } from "next-themes";
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
 mapboxgl.accessToken = MAPBOX_TOKEN;
 
+interface Municipio {
+  id: string;
+  nombre: string;
+  coords: [number, number]; // [lng, lat]
+  zoom: number;
+  radioKm: number; // Radio para filtrar focos cercanos
+}
+
+const MUNICIPIOS: Municipio[] = [
+  { id: 'todos', nombre: 'Toda la Subregión', coords: [-75.8281, 6.5568], zoom: 8.8, radioKm: 999 },
+  { id: 'sopetran', nombre: 'Sopetrán', coords: [-75.7436, 6.5011], zoom: 11.5, radioKm: 12 },
+  { id: 'san-jeronimo', nombre: 'San Jerónimo', coords: [-75.7278, 6.4428], zoom: 11.5, radioKm: 12 },
+  { id: 'santa-fe', nombre: 'Santa Fe de Antioquia', coords: [-75.8281, 6.5568], zoom: 11.2, radioKm: 16 },
+  { id: 'olaya', nombre: 'Olaya', coords: [-75.8117, 6.6258], zoom: 11.5, radioKm: 12 },
+  { id: 'liborina', nombre: 'Liborina', coords: [-75.8125, 6.6789], zoom: 11.2, radioKm: 14 },
+  { id: 'ebejico', nombre: 'Ebéjico', coords: [-75.7647, 6.3267], zoom: 11.2, radioKm: 14 },
+];
+
 interface FocoIncendio {
   latitude: number;
   longitude: number;
   acq_time: string;
   acq_date: string;
-  confidence: string; // 'n' (nominal), 'h' (alta), 'l' (baja)
-  frp: number;        // Fire Radiative Power (MW) - Tamaño/fuerza del incendio
-  bright_ti4: number; // Temperatura del canal infrarrojo (Kelvin) - Intensidad térmica
-  daynight: string;   // D = Día, N = Noche
+  confidence: string;
+  frp: number;
+  bright_ti4: number;
+  daynight: string;
+}
+
+interface ClimaOpenMeteo {
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  windGusts: number;
+  windDirection: number;
+  windCardinal: string;
+  riesgoPropagacion: {
+    nivel: 'Bajo' | 'Moderado' | 'Alto';
+    color: string;
+    bg: string;
+    detalle: string;
+  };
+}
+
+function gradosACardinal(grados: number): string {
+  const direcciones = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+  return direcciones[Math.round(grados / 45) % 8];
+}
+
+function calcularDistanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function calcularRiesgoPropagacion(temp: number, humidity: number, windSpeed: number) {
+  if ((humidity < 45 && windSpeed >= 15) || (temp >= 30 && humidity < 40)) {
+    return {
+      nivel: 'Alto' as const,
+      color: 'text-red-600 dark:text-red-400',
+      bg: 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/50',
+      detalle: 'Baja humedad y/o viento favorable a propagación rápida.'
+    };
+  }
+  if (humidity < 65 || windSpeed >= 10 || temp >= 27) {
+    return {
+      nivel: 'Moderado' as const,
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50',
+      detalle: 'Condiciones que exigen vigilancia ante quemas activas.'
+    };
+  }
+  return {
+    nivel: 'Bajo' as const,
+    color: 'text-emerald-600 dark:text-emerald-400',
+    bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50',
+    detalle: 'Humedad alta y viento leve reducen la expansión.'
+  };
 }
 
 function IncendiosMapViewComponent() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const muniMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const currentPopupRef = useRef<mapboxgl.Popup | null>(null);
-  
+
   const [focos, setFocos] = useState<FocoIncendio[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const { resolvedTheme } = useTheme();
 
-  const ANTIOQUIA_CENTER: [number, number] = [-75.8281, 6.5568];
+  const [municipioActivo, setMunicipioActivo] = useState<Municipio>(MUNICIPIOS[0]);
+  const [clima, setClima] = useState<ClimaOpenMeteo | null>(null);
+  const [loadingClima, setLoadingClima] = useState<boolean>(true);
+
+  const { resolvedTheme } = useTheme();
 
   const closeAllPopups = () => {
     if (currentPopupRef.current) {
       currentPopupRef.current.remove();
       currentPopupRef.current = null;
+    }
+  };
+
+  const seleccionarMunicipio = (muni: Municipio) => {
+    setMunicipioActivo(muni);
+    closeAllPopups();
+    if (mapRef.current) {
+      mapRef.current.easeTo({
+        center: muni.coords,
+        zoom: muni.zoom,
+        pitch: muni.id === 'todos' ? 30 : 45,
+        duration: 700,
+      });
     }
   };
 
@@ -61,7 +154,7 @@ function IncendiosMapViewComponent() {
     }, labelLayer?.id);
   };
 
-  // 1. Carga y lectura del CSV incluyendo 'bright_ti4' y 'frp'
+  // 1. Carga CSV NASA FIRMS
   useEffect(() => {
     async function cargarDatosIncendios() {
       try {
@@ -69,7 +162,6 @@ function IncendiosMapViewComponent() {
         setError(null);
 
         const response = await fetch('/api/nasa-firms');
-
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
           throw new Error(errorData.error || `Error local del servidor (${response.status})`);
@@ -77,13 +169,11 @@ function IncendiosMapViewComponent() {
 
         const textoCSV = await response.text();
         const lineas = textoCSV.trim().split('\n');
-        
         if (lineas.length <= 1) {
           setFocos([]);
           return;
         }
 
-        // Parseo dinámico por nombres de columna en el CSV
         const cabeceras = lineas[0].split(',');
         const idxLat = cabeceras.indexOf('latitude');
         const idxLng = cabeceras.indexOf('longitude');
@@ -95,7 +185,6 @@ function IncendiosMapViewComponent() {
         const idxDayNight = cabeceras.indexOf('daynight');
 
         const resultado: FocoIncendio[] = [];
-
         for (let i = 1; i < lineas.length; i++) {
           const columnas = lineas[i].split(',');
           if (columnas.length > 2 && columnas[idxLat] && columnas[idxLng]) {
@@ -111,7 +200,6 @@ function IncendiosMapViewComponent() {
             });
           }
         }
-
         setFocos(resultado);
       } catch (err: any) {
         console.error("❌ Error procesando telemetría:", err);
@@ -124,7 +212,47 @@ function IncendiosMapViewComponent() {
     cargarDatosIncendios();
   }, []);
 
-  // 2. Control de mapa Mapbox con Zoom incrementado
+  // 2. Recarga Open-Meteo cada vez que cambia municipioActivo
+  useEffect(() => {
+    async function cargarClima() {
+      try {
+        setLoadingClima(true);
+        const [lng, lat] = municipioActivo.coords;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m&timezone=America%2FBogota`;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Error consultando Open-Meteo');
+
+        const data = await res.json();
+        const cur = data.current;
+
+        const temp = cur.temperature_2m ?? 0;
+        const humidity = cur.relative_humidity_2m ?? 0;
+        const windSpeed = cur.wind_speed_10m ?? 0;
+        const windGusts = cur.wind_gusts_10m ?? 0;
+        const windDirection = cur.wind_direction_10m ?? 0;
+
+        setClima({
+          temperature: temp,
+          humidity,
+          windSpeed,
+          windGusts,
+          windDirection,
+          windCardinal: gradosACardinal(windDirection),
+          riesgoPropagacion: calcularRiesgoPropagacion(temp, humidity, windSpeed),
+        });
+      } catch (err) {
+        console.error("⚠️ Error obteniendo clima Open-Meteo:", err);
+        setClima(null);
+      } finally {
+        setLoadingClima(false);
+      }
+    }
+
+    cargarClima();
+  }, [municipioActivo]);
+
+  // 3. Control de mapa Mapbox
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -138,9 +266,9 @@ function IncendiosMapViewComponent() {
       const map = new mapboxgl.Map({
         container: mapContainerRef.current,
         style: mapStyle,
-        center: ANTIOQUIA_CENTER,
-        zoom: 9.85, // 👈 Zoom incrementado un ~12% (antes 8.8)
-        pitch: 35,  
+        center: MUNICIPIOS[0].coords,
+        zoom: MUNICIPIOS[0].zoom,
+        pitch: 30,
         bearing: 0,
         antialias: true
       });
@@ -166,7 +294,48 @@ function IncendiosMapViewComponent() {
     };
   }, []);
 
-  // 3. Renderizado de Marcadores y Popups
+  // 4. Etiquetas clicables de municipios en el mapa
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    muniMarkersRef.current.forEach(m => m.remove());
+    muniMarkersRef.current = [];
+
+    MUNICIPIOS.filter(m => m.id !== 'todos').forEach((muni) => {
+      const isActive = municipioActivo.id === muni.id;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border shadow-sm transition-all cursor-pointer whitespace-nowrap ${
+        isActive
+          ? 'bg-blue-600 text-white border-blue-400 scale-110 z-20'
+          : 'bg-slate-900/80 text-slate-100 border-slate-600/60 hover:bg-blue-600/90'
+      }`;
+      el.textContent = muni.nombre;
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seleccionarMunicipio(muni);
+      });
+
+      const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat(muni.coords)
+        .addTo(map);
+
+      muniMarkersRef.current.push(marker);
+    });
+  }, [municipioActivo, resolvedTheme]);
+
+  // 5. Filtrado de focos según municipio seleccionado
+  const focosFiltrados = useMemo(() => {
+    if (municipioActivo.id === 'todos') return focos;
+    const [mLng, mLat] = municipioActivo.coords;
+    return focos.filter(
+      (f) => calcularDistanciaKm(mLat, mLng, f.latitude, f.longitude) <= municipioActivo.radioKm
+    );
+  }, [focos, municipioActivo]);
+
+  // 6. Renderizado de Marcadores de Incendios
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -195,7 +364,6 @@ function IncendiosMapViewComponent() {
       `;
 
       const confLabel = foco.confidence === 'h' ? 'Alta 🚨' : foco.confidence === 'l' ? 'Baja ⚠️' : 'Nominal (Estándar)';
-
       const tempCelsius = foco.bright_ti4 ? (foco.bright_ti4 - 273.15).toFixed(1) : null;
 
       const popupHTML = `
@@ -236,7 +404,7 @@ function IncendiosMapViewComponent() {
         </div>
       `;
 
-      const popup = new mapboxgl.Popup({ 
+      const popup = new mapboxgl.Popup({
         offset: 14,
         closeButton: true,
         closeOnClick: false,
@@ -249,11 +417,23 @@ function IncendiosMapViewComponent() {
         closeAllPopups();
         popup.setLngLat([lng, lat]).addTo(map);
         currentPopupRef.current = popup;
-        
+
+        // Buscar el municipio más cercano al foco clicado y actualizar sus datos
+        let masCercano = MUNICIPIOS[1];
+        let minDist = Infinity;
+        for (const m of MUNICIPIOS.slice(1)) {
+          const d = calcularDistanciaKm(lat, lng, m.coords[1], m.coords[0]);
+          if (d < minDist) {
+            minDist = d;
+            masCercano = m;
+          }
+        }
+        setMunicipioActivo(masCercano);
+
         map.easeTo({
           center: [lng, lat],
-          zoom: 14.5, // 👈 Zoom de enfoque al hacer clic más cercano (antes 13)
-          pitch: 55,
+          zoom: 13,
+          pitch: 50,
           duration: 600
         });
       });
@@ -264,16 +444,14 @@ function IncendiosMapViewComponent() {
 
       markersRef.current.push(marker);
     });
-
   }, [focos]);
 
-  // Cálculos estadísticos para el panel lateral
-  const maxFRP = focos.length > 0 ? Math.max(...focos.map(f => f.frp)) : 0;
-  const maxBright = focos.length > 0 ? Math.max(...focos.map(f => f.bright_ti4)) : 0;
+  const maxFRP = focosFiltrados.length > 0 ? Math.max(...focosFiltrados.map(f => f.frp)) : 0;
+  const maxBright = focosFiltrados.length > 0 ? Math.max(...focosFiltrados.map(f => f.bright_ti4)) : 0;
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 p-6 md:p-10 font-sans">
-      <div className="max-w-7xl mx-auto mb-8 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="max-w-7xl mx-auto mb-6 border-b border-slate-200 dark:border-slate-800 pb-5">
         <span className="text-xs font-semibold tracking-wider text-blue-600 dark:text-blue-400 uppercase">
           Ooasys Directorio // Gestión Subregional
         </span>
@@ -281,17 +459,50 @@ function IncendiosMapViewComponent() {
           Monitoreo Térmico — Occidente Cercano y Medio
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-2xl">
-          Anomalías térmicas e incendios forestales potenciales en el Cañón del Cauca y municipios del occidente antioqueño detectados en las últimas 24 horas.
+          Haz clic en cualquier municipio del mapa o en los botones para ver sus alertas térmicas y el clima en tiempo real.
         </p>
+
+        {/* Selector rápido de municipios */}
+        <div className="flex flex-wrap gap-2 mt-4">
+          {MUNICIPIOS.map((muni) => {
+            const active = municipioActivo.id === muni.id;
+            return (
+              <button
+                key={muni.id}
+                type="button"
+                onClick={() => seleccionarMunicipio(muni)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                }`}
+              >
+                {muni.nombre}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="space-y-6 lg:col-span-1">
+          {/* Tarjeta 1: Alertas FIRMS */}
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-            <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4">
-              Alertas en el Cuadrante
-            </h2>
-            
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                Alertas — {municipioActivo.nombre}
+              </h2>
+              {municipioActivo.id !== 'todos' && (
+                <button
+                  type="button"
+                  onClick={() => seleccionarMunicipio(MUNICIPIOS[0])}
+                  className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                >
+                  Ver todos
+                </button>
+              )}
+            </div>
+
             {loading ? (
               <div className="flex items-center space-x-2 text-slate-500 text-sm">
                 <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
@@ -305,8 +516,8 @@ function IncendiosMapViewComponent() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
                   <span className="text-sm text-slate-600 dark:text-slate-400">Puntos calientes activos:</span>
-                  <span className={`text-lg font-bold ${focos.length > 0 ? 'text-red-600' : 'text-slate-900 dark:text-white'}`}>
-                    {focos.length}
+                  <span className={`text-lg font-bold ${focosFiltrados.length > 0 ? 'text-red-600' : 'text-slate-900 dark:text-white'}`}>
+                    {focosFiltrados.length}
                   </span>
                 </div>
 
@@ -316,7 +527,7 @@ function IncendiosMapViewComponent() {
                     <span className="text-[10px] text-slate-400">Fuerza del incendio</span>
                   </div>
                   <span className="text-sm font-bold text-red-600">
-                    {focos.length > 0 ? `${maxFRP.toFixed(1)} MW` : 'N/A'}
+                    {focosFiltrados.length > 0 ? `${maxFRP.toFixed(1)} MW` : 'N/A'}
                   </span>
                 </div>
 
@@ -326,22 +537,75 @@ function IncendiosMapViewComponent() {
                     <span className="text-[10px] text-slate-400">Intensidad térmica</span>
                   </div>
                   <span className="text-sm font-bold text-amber-600">
-                    {focos.length > 0 ? `${maxBright.toFixed(1)} K` : 'N/A'}
+                    {focosFiltrados.length > 0 ? `${maxBright.toFixed(1)} K` : 'N/A'}
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-sm text-slate-600 dark:text-slate-400">Región de Análisis:</span>
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">Radio analizado:</span>
                   <span className="text-xs font-medium text-slate-500 text-right">
-                    Occidente Antioqueño
+                    {municipioActivo.id === 'todos' ? 'Occidente Antioqueño' : `${municipioActivo.radioKm} km a la redonda`}
                   </span>
                 </div>
               </div>
             )}
           </div>
+
+          {/* Tarjeta 2: Cruce Meteorológico Open-Meteo */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4">
+              Clima — {municipioActivo.nombre}
+            </h2>
+
+            {loadingClima ? (
+              <div className="flex items-center space-x-2 text-slate-500 text-sm">
+                <div className="w-4 h-4 border-2 border-sky-600 border-t-transparent rounded-full animate-spin" />
+                <span>Consultando Open-Meteo...</span>
+              </div>
+            ) : clima ? (
+              <div className="space-y-4">
+                <div className={`p-3 rounded-lg border ${clima.riesgoPropagacion.bg}`}>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Riesgo de Propagación</span>
+                    <span className={`text-sm font-bold uppercase ${clima.riesgoPropagacion.color}`}>
+                      {clima.riesgoPropagacion.nivel}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                    {clima.riesgoPropagacion.detalle}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-400 block uppercase">Temperatura</span>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">{clima.temperature.toFixed(1)} °C</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-400 block uppercase">Humedad Rel.</span>
+                    <span className="text-sm font-bold text-sky-600 dark:text-sky-400">{clima.humidity}%</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-400 block uppercase">Viento (10m)</span>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      {clima.windSpeed.toFixed(1)} km/h
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-400 block uppercase">Ráfagas / Dir.</span>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      {clima.windGusts.toFixed(1)} · {clima.windCardinal}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">No se pudo cargar el clima en este momento.</p>
+            )}
+          </div>
         </div>
 
-        <div className="lg:col-span-2 h-[550px] w-full bg-slate-100 dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
+        <div className="lg:col-span-2 h-[580px] w-full bg-slate-100 dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
           <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
         </div>
       </div>
