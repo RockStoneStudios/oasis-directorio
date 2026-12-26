@@ -334,7 +334,7 @@ function IncendiosMapViewComponent() {
     cargarDatosIncendios();
   }, []);
 
-  // 2. Carga API IDEAM via proxy (evita 403)
+  // 2. Carga API IDEAM via proxy (mapeando campos reales de ArcGIS)
   useEffect(() => {
     async function cargarAlertasIdeam() {
       try {
@@ -347,13 +347,29 @@ function IncendiosMapViewComponent() {
         const raw: any[] = await res.json();
 
         const normalizadas: AlertaIdeam[] = raw
-          .map((item) => ({
-            municipio: String(item.municipio ?? item.nom_mun ?? item.ciudad ?? 'No especificado'),
-            departamento: String(item.departamento ?? item.nom_dpto ?? item.dpto ?? ''),
-            nivel: String(item.alerta ?? item.nivel_alerta ?? item.categoria ?? item.estado ?? 'Alerta'),
-            fecha: String(item.fecha ?? item.fecha_boletin ?? item.fecha_emision ?? item.fecha_corte ?? ''),
-            descripcion: String(item.descripcion ?? item.observaciones ?? item.mensaje ?? ''),
-          }))
+          .map((item) => {
+            const fechaMs = Number(item.dia);
+            const fechaFormateada =
+              !isNaN(fechaMs) && fechaMs > 0
+                ? new Date(fechaMs).toLocaleDateString('es-CO', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                : `${item.mes ?? ''} ${item.anio ?? ''}`.trim();
+
+            const ha = Number(item.area_total_ha ?? 0);
+            const nivelCalculado =
+              ha >= 10 ? 'Alta' : ha >= 2 ? 'Moderada' : 'Baja';
+
+            return {
+              municipio: String(item.municipio ?? 'No especificado'),
+              departamento: String(item.departamento ?? ''),
+              nivel: `${nivelCalculado} (${ha} ha)`,
+              fecha: fechaFormateada,
+              descripcion: `${item.num_eventos ?? 1} evento(s) · ${item.num_reportes ?? 1} reporte(s) histórico(s)`,
+            };
+          })
           .filter((a) => !a.departamento || normalizarTexto(a.departamento).includes('antioquia'));
 
         setAlertasIdeam(normalizadas);
@@ -777,25 +793,25 @@ function IncendiosMapViewComponent() {
             )}
           </div>
 
-          {/* Tarjeta 3: Alertas Oficiales IDEAM */}
+          {/* Tarjeta 3: Alertas / Histórico Oficial IDEAM */}
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                 Alertas IDEAM
               </h2>
-              <span className="text-[10px] text-slate-400">datos.gov.co</span>
+              <span className="text-[10px] text-slate-400">ArcGIS Oficial</span>
             </div>
 
             {loadingIdeam ? (
               <div className="flex items-center space-x-2 text-slate-500 text-sm">
                 <div className="w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-                <span>Consultando alertas oficiales...</span>
+                <span>Consultando registros oficiales...</span>
               </div>
             ) : errorIdeam ? (
               <p className="text-xs text-red-500">{errorIdeam}</p>
             ) : alertasIdeamFiltradas.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sin alertas vigentes reportadas por el IDEAM para {municipioActivo.nombre}.
+                Sin registros reportados por el IDEAM para {municipioActivo.nombre}.
               </p>
             ) : (
               <ul className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
