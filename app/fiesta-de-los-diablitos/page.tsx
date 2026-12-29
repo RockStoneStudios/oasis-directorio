@@ -11,7 +11,7 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ooasys.com';
 const pageUrl = `${baseUrl}/fiesta-de-los-diablitos`;
 const ogImage = '/los-diablitos.jpeg';
 const openGraph = '/diablitos.PNG'
-const imgHero = '/diablosss.jpg';
+const imgHero = '/diablosss.webp';
 
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Parque+Principal+Santa+Fe+de+Antioquia';
