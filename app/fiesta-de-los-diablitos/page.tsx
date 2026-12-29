@@ -10,7 +10,7 @@ export const revalidate = 3600;
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.ooasys.com';
 const pageUrl = `${baseUrl}/fiesta-de-los-diablitos`;
 const ogImage = '/los-diablitos.jpeg';
-const openGraph = '/diablitos.PNG'
+const openGraph = '/diablosss.webp'
 const imgHero = '/diablosss.webp';
 
 const WHATSAPP_URL = 'https://wa.me/573206209817?text=Hola%2C%20quiero%20inscribir%20mi%20negocio%20en%20Ooasys';
@@ -221,7 +221,7 @@ export default async function FiestaDiablitosPage() {
     url: pageUrl,
     inLanguage: 'es-CO',
     isAccessibleForFree: true,
-    image: [`${baseUrl}${ogImage}`],
+
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     performer: [

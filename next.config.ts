@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
         destination: "https://www.ooasys.com/:path*",
         permanent: true,
       },
+      // 🛑 Redirección temporal de Fiesta de los Diablitos al home para bajar consumo
+      {
+        source: "/fiesta-de-los-diablitos",
+        destination: "/",
+        permanent: false, // 307 temporal (por si la reactivas el próximo año)
+      },
     ];
   },
 
